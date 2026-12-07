@@ -157,6 +157,15 @@ window.GAMES_CONFIG = [
     accent: '#ff8fa3',
   },
   {
+    id: 'colorbynumber',
+    emoji: '🖍️',
+    title: '숫자 색칠놀이',
+    subtitle: '컬러 바이 넘버 · 번호 따라 칠하면 그림 완성',
+    desc: '번호에 맞는 색을 골라 칸을 콕콕·쓱쓱 칠하면 그림이 나타나요! 고양이·펭귄·무지개·노을 등 14가지 그림, 🪣채우기·🔍찾기 도구, 📷내 사진으로 나만의 색칠 그림 만들기까지. 진행 상황은 자동 저장돼요.',
+    url: 'https://d01050115878-ctrl.github.io/family-color-by-number/',
+    accent: '#ff7a59',
+  },
+  {
     id: 'blockblast',
     emoji: '🧩',
     title: '블록 블래스트',
