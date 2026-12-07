@@ -4,6 +4,15 @@
    ========================================================= */
 window.GAMES_CONFIG = [
   {
+    id: 'colorbynumber',
+    emoji: '🖍️',
+    title: '숫자 색칠놀이',
+    subtitle: '컬러 바이 넘버 · 명화·풍경사진 58가지 도안',
+    desc: '번호를 고르고 🖌️브러시로 쓱쓱 문지르면 그 번호 칸만 칠해져요! 반 고흐·모네·클림트 명화, 세계 풍경사진, 귀여운 일러스트 등 58가지 도안. 🪣채우기·💣폭탄·🪄마법봉 아이템, ↩️되돌리기, 🎬타임랩스, 📷내 사진으로 만들기까지.',
+    url: 'https://d01050115878-ctrl.github.io/family-color-by-number/',
+    accent: '#ff7a59',
+  },
+  {
     id: 'mathplay',
     emoji: '🧮',
     title: '재미있는 수학놀이',
@@ -155,15 +164,6 @@ window.GAMES_CONFIG = [
     desc: '전설의 포켓몬 도안을 128가지 색과 브러시·페인트통·도형 도구로 예쁘게 색칠해보세요.',
     url: 'https://pokemon-coloring-app.vercel.app/',
     accent: '#ff8fa3',
-  },
-  {
-    id: 'colorbynumber',
-    emoji: '🖍️',
-    title: '숫자 색칠놀이',
-    subtitle: '컬러 바이 넘버 · 번호 따라 칠하면 그림 완성',
-    desc: '번호에 맞는 색을 골라 칸을 콕콕·쓱쓱 칠하면 그림이 나타나요! 고양이·펭귄·무지개·노을 등 14가지 그림, 🪣채우기·🔍찾기 도구, 📷내 사진으로 나만의 색칠 그림 만들기까지. 진행 상황은 자동 저장돼요.',
-    url: 'https://d01050115878-ctrl.github.io/family-color-by-number/',
-    accent: '#ff7a59',
   },
   {
     id: 'blockblast',
