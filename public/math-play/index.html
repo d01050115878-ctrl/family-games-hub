@@ -299,11 +299,6 @@ function tenHint(a, b) {
   return tenFrame([{ n: a, c: 'a' }, { n: b, c: 'b' }]) + t;
 }
 
-// 뺄셈 그림: a개 중 뒤의 b개에 ✕
-function takeAway(a, b, e) {
-  const cls = a > 15 ? 'xs' : a > 9 ? 'sm' : '';
-  return `<div class="pics"><span class="items ${cls}">${Array.from({ length: a }, (_, i) => `<i class="${i >= a - b ? 'out' : ''}" style="animation-delay:${i * 0.03}s">${e}</i>`).join('')}</span></div>`;
-}
 // 뺄셈 힌트: 10을 이용하거나 십의 자리·일의 자리로 나눠 빼기
 function subHint(a, b) {
   const d = a - b, at = a - (a % 10), ao = a % 10, bt = b - (b % 10), bo = b % 10;
@@ -319,10 +314,9 @@ function subLevel(id, emoji, title, desc, lo, hi, free) {
       if (a <= 10) b = rnd(1, a - 1);
       else if (a <= 20 || Math.random() < 0.5) { b = rnd(2, 9); if (Math.random() < 0.6 && a % 10 < 9) b = rnd(a % 10 + 1, 9); }
       else b = rnd(10, a - 1);
-      const d = a - b, e = pick(FOODS);
-      const visual = a <= 10 ? takeAway(a, b, e) : '';
+      const d = a - b;
       const hint = (a <= 20 ? tenFrame([{ n: d, c: 'a' }, { n: b, c: 'x' }]) : '') + subHint(a, b);
-      return { key: `${a}-${b}`, visual, eq: [a, '−', b, '=', '{B0}'], ans: [d], near: [d + 1, d - 1, d + 10, d - 10, a + b].filter((v) => v >= 0 && v <= hi + 10), hint }; } };
+      return { key: `${a}-${b}`, eq: [a, '−', b, '=', '{B0}'], ans: [d], near: [d + 1, d - 1, d + 10, d - 10, a + b].filter((v) => v >= 0 && v <= hi + 10), hint }; } };
 }
 
 const LITTLE = [
