@@ -760,7 +760,7 @@ function renderHome() {
       ${GAMES.map((g) => `<button class="game" style="--c:${g.color}" data-act="game" data-g="${g.id}">
         <div class="ge">${g.emoji}</div><div><h2>${g.title}</h2><p>${g.desc}</p><div class="gs">⭐ ${gameStars(g)} / ${g.levels.length * 3}</div></div></button>`).join('')}
     </div>
-    <div class="foot"><a class="btn ghost" href="/">🏠 게임 모음으로</a></div>
+    <div class="foot"><a class="btn ghost" href="../">🏠 게임 모음으로</a></div>
   </div>`;
 }
 function renderGame() {
