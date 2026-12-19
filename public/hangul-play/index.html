@@ -498,7 +498,7 @@ function realLike(syl, ok = () => true) {
 const ALL_T = [1, 4, 7, 8, 16, 17, 19, 21, 22, 23, 26];
 
 const GAMES = [
-  { id: 'trace', emoji: '✏️', color: '#ff6b9a', title: '한글 따라쓰기', desc: '손가락으로 꾹꾹 따라 써요', type: 'trace', total: 5,
+  { id: 'trace', emoji: '✏️', color: '#ff6b9a', title: '한글 따라쓰기', desc: '손가락으로 꾹꾹 따라 써요', type: 'trace', total: 10,
     levels: [{ n: '받침 있는 글자', d: '각 · 눈 · 밥 · 숲 …', b: '밥' }, { n: '어려운 글자', d: '꽃 · 왜 · 의 · 닭 …', b: '꽃' }, { n: '두 글자 낱말', d: '수박 · 공룡 · 장갑 …', b: '🍉' }, { n: '세 글자 낱말', d: '무지개 · 호랑이 …', b: '🌈' }],
     gen(lv) {
       if (lv === 0) { const ch = pick(TRACE_JONG); return { key: ch, target: ch, say: ch }; }
@@ -507,8 +507,39 @@ const GAMES = [
       return { key: x.w, target: x.w, pic: x.e, say: x.w };
     } },
   { id: 'chain', emoji: '🔗', color: '#12b886', title: '끝말잇기 대결', desc: '컴퓨터와 끝말잇기 한판 승부!', type: 'chain',
-    levels: [{ n: '쉬움', d: '30초 · 컴퓨터가 자주 막혀요', b: '🐣' }, { n: '보통', d: '30초 · 실력 있는 컴퓨터', b: '🤖' }, { n: '어려움', d: '30초 · 어려운 글자로 공격!', b: '👾' }],
+    levels: [{ n: '쉬움', d: '2분 · 컴퓨터가 자주 막혀요', b: '🐣' }, { n: '보통', d: '2분 · 실력 있는 컴퓨터', b: '🤖' }, { n: '어려움', d: '2분 · 어려운 글자로 공격!', b: '👾' }],
     gen() { return {}; } },
+  { id: 'cho', emoji: '🔠', color: '#7950f2', title: '초성 게임', desc: '초성만 보고 낱말 맞히기! (누르기만 하면 돼요)',
+    levels: [{ n: '그림 보고 초성 찾기', d: '사과 → ㅅㄱ', b: '🍎' }, { n: '초성 보고 그림 찾기', d: 'ㄱㄹ → 🦒 기린', b: '🦒' }, { n: '초성 보고 낱말 찾기', d: '그림 없이 · 헷갈리는 보기', b: '🧠' }],
+    gen(lv) {
+      const showIni = (ini) => `<div class="big" style="font-size:clamp(40px,11vw,72px);white-space:nowrap;display:flex;gap:8px;justify-content:center">${[...ini].map((k) => `<span class="jm c">${k}</span>`).join('')}</div>`;
+      if (lv === 0) {
+        // 그림과 낱말을 보고 알맞은 초성 고르기 (닮은 자음으로 헷갈리게)
+        const NEAR = { 'ㄱ': 'ㅋㄲㄴ', 'ㄲ': 'ㄱㅋ', 'ㅋ': 'ㄱㄲ', 'ㄴ': 'ㄷㄹㅁ', 'ㄷ': 'ㅌㄸㄴ', 'ㄸ': 'ㄷㅌ', 'ㅌ': 'ㄷㄸ', 'ㄹ': 'ㄴㄷ', 'ㅁ': 'ㅂㄴ', 'ㅂ': 'ㅍㅃㅁ', 'ㅃ': 'ㅂㅍ', 'ㅍ': 'ㅂㅃ', 'ㅅ': 'ㅆㅈ', 'ㅆ': 'ㅅ', 'ㅇ': 'ㅎㅁ', 'ㅈ': 'ㅊㅉㅅ', 'ㅉ': 'ㅈㅊ', 'ㅊ': 'ㅈㅉ', 'ㅎ': 'ㅇ' };
+        const x = pick(WORDS.filter((y) => y.w.length >= 2 && y.w.length <= 3)), ini = initials(x.w);
+        const wr = new Set();
+        for (let k = 0; k < ini.length; k++) for (const c of NEAR[ini[k]] || '') wr.add(ini.slice(0, k) + c + ini.slice(k + 1));
+        if (ini.length > 1) wr.add([...ini].reverse().join(''));
+        wr.delete(ini);
+        return choiceQ({ key: 'o' + x.w, html: `<div class="qtext">이 낱말의 초성은?</div><div class="pic" style="font-size:72px">${x.e}</div><div class="big">${x.w}</div>`, say: `${x.w}. 초성은 무엇일까요?`, after: `${x.w}, ${ini.split('').join(' ')}` , jamo: true }, ini, sample([...wr], 3));
+      }
+      if (lv === 1) {
+        const x = pick(WORDS.filter((y) => y.w.length >= 2)), ini = initials(x.w);
+        const pool = WORDS.filter((y) => y.w !== x.w && initials(y.w) !== ini);
+        const near = pool.filter((y) => initials(y.w)[0] === ini[0] || y.w.length === x.w.length);
+        const wrongs = [...sample(near, 2), ...sample(pool, 3)].map((y) => y.w);
+        return choiceQ({ key: 'p' + x.w, html: `<div class="qtext">초성 퀴즈! 어떤 그림일까요?</div>${showIni(ini)}`, say: '초성 퀴즈! 어떤 그림일까요?', after: x.w, withPic: true }, x.w, wrongs);
+      }
+      // 그림 없이: 첫 초성이 같거나 한 자만 다른 낱말들 속에서 찾기
+      const pool = [...DICT].filter((w) => w.length >= 2 && w.length <= 4);
+      const w = pick(pool), ini = initials(w);
+      const cand = pool.filter((y) => y !== w && y.length === w.length && initials(y) !== ini);
+      const diff = (a, b) => [...a].filter((c, k) => c !== b[k]).length;
+      const close = cand.filter((y) => diff(initials(y), ini) === 1);
+      const same1 = cand.filter((y) => initials(y)[0] === ini[0]);
+      const wrongs = [...sample(close, 2), ...sample(same1, 2), ...sample(cand, 3)];
+      return choiceQ({ key: 'n' + w, html: `<div class="qtext">이 초성으로 된 낱말은?</div>${showIni(ini)}`, say: '이 초성으로 된 낱말은?', after: w }, w, wrongs);
+    } },
   { id: 'word', emoji: '🖼️', color: '#4dabf7', title: '그림 단어 퀴즈', desc: '그림을 보고 알맞은 낱말 찾기',
     levels: [{ n: '긴 낱말', d: '세 글자 · 네 글자 낱말', b: '🦔' }, { n: '비슷한 낱말', d: '닮은 낱말 속에서 찾기', b: '🦁' }, { n: '바르게 쓴 낱말', d: '글자 하나 틀린 것 속에서 찾기', b: '🔍' }],
     gen(lv) {
@@ -596,7 +627,7 @@ const GAMES = [
       const [a, b] = s.split('{}');
       return choiceQ({ key: s, html: `<div class="pic" style="font-size:80px">${e}</div><div class="sent">${a}<span class="hole" id="hole">&nbsp;?&nbsp;</span>${b}</div>`, say: s.replace('{}', '무엇'), after: s.replace('{}', ans), fill: true }, ans, opts.slice(1));
     } },
-  { id: 'order', emoji: '🧱', color: '#fab005', title: '문장 만들기', desc: '낱말 카드를 순서대로!', type: 'order', total: 6,
+  { id: 'order', emoji: '🧱', color: '#fab005', title: '문장 만들기', desc: '낱말 카드를 순서대로!', type: 'order', total: 10,
     levels: [{ n: '보통', d: '낱말 4~5개', b: '🌈' }, { n: '어려움', d: '긴 문장', b: '🏰' }, { n: '아주 어려움', d: '이어지는 긴 문장', b: '⚽' }],
     gen(lv) {
       const [e, ...oks] = pick(ORDER[lv]), words = oks[0].split(' ');
@@ -729,7 +760,7 @@ function renderHome() {
       ${GAMES.map((g) => `<button class="game" style="--c:${g.color}" data-act="game" data-g="${g.id}">
         <div class="ge">${g.emoji}</div><div><h2>${g.title}</h2><p>${g.desc}</p><div class="gs">⭐ ${gameStars(g)} / ${g.levels.length * 3}</div></div></button>`).join('')}
     </div>
-    <div class="foot"><a class="btn ghost" href="../">🏠 게임 모음으로</a></div>
+    <div class="foot"><a class="btn ghost" href="/">🏠 게임 모음으로</a></div>
   </div>`;
 }
 function renderGame() {
@@ -1170,7 +1201,7 @@ async function lookupWord(w) {
 const startsOf = (s) => [s];
 const wordsFrom = (s, used) => { const st = startsOf(s); return chainPool().filter((w) => st.includes(w[0]) && !used.has(w)); };
 const lastSyl = (w) => w[w.length - 1];
-const CHAIN_TIME = [30, 30, 30];
+const CHAIN_TIME = [120, 120, 120];
 
 function chainStart(g, lv) {
   loadBigDict();
@@ -1182,7 +1213,7 @@ function chainStart(g, lv) {
     <div class="vs"><span>🧒 <span id="kidH"></span></span><span id="cnt" style="color:var(--muted)">🔗 0</span><span><span id="compH"></span> 🤖</span></div>
     <div class="chainbox" id="chainbox"></div>
     <div class="need" id="need"></div>
-    <div class="timebar"><div id="tfill"></div></div>
+    <div class="timebar"><div id="tfill"></div></div><div id="tleft" style="text-align:center;color:var(--muted);font-size:15px;margin:-6px 0 6px">⏰ 2:00</div>
     <div class="cinput"><input id="cw" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="낱말을 써요"><button class="btn green" data-act="csubmit">확인</button></div>
     <div class="feedback" id="fb" style="text-align:center"></div>
     <div class="crow"><button class="btn ghost" data-act="chelp" id="helpBtn">💡 도움 3</button><button class="btn ghost" data-act="cgiveup">🏳️ 모르겠어요</button></div>
@@ -1250,6 +1281,8 @@ function kidTurn() {
     if (play !== p) return clearInterval(p.timer);
     const left = end - Date.now(), f = $('#tfill');
     if (f) f.style.width = Math.max(0, left / limit * 100) + '%';
+    const tl = $('#tleft'), sc = Math.max(0, Math.ceil(left / 1000));
+    if (tl) tl.textContent = `⏰ ${Math.floor(sc / 60)}:${String(sc % 60).padStart(2, '0')}`;
     if (left <= 0 && !p.checking) { stopTimer(); kidFail('⏰ 시간이 다 됐어요!'); }
   }, 100);
 }
